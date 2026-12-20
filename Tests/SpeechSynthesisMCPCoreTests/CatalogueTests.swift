@@ -25,10 +25,9 @@ struct CatalogueTests {
         }
     }
 
-    @Test("Instructions and descriptions are inside the limit")
+    @Test("Every description is inside the limit")
     func lengths() {
-        let server = SpeechSynthesisMCPServer.instructions
-        #expect(ToolStandard.overlongTexts(instructions: server, catalog: ToolCatalog.all()).isEmpty)
+        #expect(ToolStandard.overlongDescriptions(ToolCatalog.all()).isEmpty)
     }
 
     @Test("Only status and list_voices are read-only")
@@ -45,13 +44,15 @@ struct CatalogueTests {
         #expect(write.subtracting(speak) == ["output_path", "include_markers", "limit", "offset"])
     }
 
-    @Test("The write schema states the extensions and the longest text the code enforces")
+    @Test("The write schema states the longest text and the error names the extensions the code enforces")
     func statedBounds() throws {
         let write = try #require(ToolCatalog.all().first { $0.name == ToolCatalog.writeName })
-        let schema = String(describing: write.inputSchema)
+        let properties = try #require(write.inputSchema.objectValue?["properties"]?.objectValue)
+        #expect(properties["text"]?.objectValue?["maxLength"] == .int(ToolCatalog.longestText))
+        #expect(properties["ssml"]?.objectValue?["maxLength"] == .int(ToolCatalog.longestText))
+        let message = ToolError.unsupportedExtension(given: "mp3", allowed: ToolCatalog.audioFileExtensions).message
         for fileExtension in ToolCatalog.audioFileExtensions {
-            #expect(schema.contains(".\(fileExtension)"))
+            #expect(message.contains(".\(fileExtension)"))
         }
-        #expect(schema.contains("\(ToolCatalog.longestText)"))
     }
 }

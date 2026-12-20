@@ -71,10 +71,8 @@ struct BoundsTests {
         #expect(text.contains("of 200 markers"))
     }
 
-    @Test("The instructions state the numbers the code enforces")
-    func instructionNumbers() {
-        let text = SpeechSynthesisMCPServer.instructions
-        #expect(text.contains("\(Int(ToolCatalog.callTimeout.components.seconds)) seconds"))
+    @Test("The call time limit is inside the protocol's")
+    func callTimeout() {
         #expect(ToolCatalog.callTimeout < ToolStandard.timeLimit)
     }
 

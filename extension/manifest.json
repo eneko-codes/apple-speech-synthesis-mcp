@@ -34,35 +34,35 @@
   "tools": [
     {
       "name": "speech_synthesis_status",
-      "description": "Reports whether the shared synthesizer is speaking or paused, the Personal Voice authorization (without asking) and where it is allowed, the voice count, the speech-rate limits and the folder audio files are written into. Opens no file; speaks and writes nothing."
+      "description": "Reports the speech synthesizer state, Personal Voice authorization, voice count and speech-rate limits."
     },
     {
       "name": "speech_synthesis_list_voices",
-      "description": "Lists the installed voices with identifier, name, language, quality, gender, traits and audio format; filter by language, quality, gender or trait, and page with limit and offset."
+      "description": "Lists the speech voices installed on this Mac, filtered by language, quality, gender or trait."
     },
     {
       "name": "speech_synthesis_speak",
-      "description": "Queues text or SSML on the shared synthesizer, which speaks it aloud through this Mac's speakers. Audible to whoever is at the Mac."
+      "description": "Queues text or SSML to be spoken aloud through this Mac's speakers."
     },
     {
       "name": "speech_synthesis_pause",
-      "description": "Pauses the shared synthesizer immediately or at the next word."
+      "description": "Pauses the speech being spoken."
     },
     {
       "name": "speech_synthesis_continue",
-      "description": "Resumes the shared synthesizer from where it was paused."
+      "description": "Resumes speech that was paused."
     },
     {
       "name": "speech_synthesis_stop",
-      "description": "Stops the shared synthesizer immediately or at the next word and removes every utterance still queued. Needs no confirmation."
+      "description": "Stops the speech being spoken and empties the queue of utterances."
     },
     {
       "name": "speech_synthesis_write",
-      "description": "Synthesizes text or SSML silently into a new audio file in ~/Downloads, optionally returning the word, sentence, paragraph, phoneme and bookmark markers. Never overwrites a file."
+      "description": "Synthesizes text or SSML silently into a new audio file in Downloads."
     },
     {
       "name": "speech_synthesis_request_personal_voice_authorization",
-      "description": "Asks macOS to let this server use the user's Personal Voices; macOS shows its own dialog when the answer is not yet determined."
+      "description": "Asks macOS to let this server use the user's Personal Voices."
     }
   ],
   "compatibility": {
