@@ -14,7 +14,7 @@ Tests run against `FakeSpeechStore`; `WriteJobTests`, `SpeechEngineTests` and th
 - `SpeechEngine` is `@MainActor` and owns the one shared synthesizer for speak, pause, continue, stop. Callbacks of AVSpeechSynthesizer need the main run loop, so nothing may block the main thread, and a synthesizer must stay referenced until its delegate reports `didFinish` or `didCancel`.
 - `WriteJob` is one synthesizer, one file. It is the delegate, creates the `AVAudioFile` from the first buffer's format, refuses a change of format, counts frames, and is read back after it closes. `stopSpeaking(at:)` does not stop a writing synthesizer, so a time-limit abandon cannot cancel it.
 - The objects of a call are the file in `output_path` and the voice in `voice_identifier` (`SpeechSynthesisTools.declaredObjects`), and each result names what it touched. The text spoken is never an object, a result or a log line; its length is.
-- Limits are constants in `ToolCatalog`; schemas and descriptions interpolate them, and `BoundsTests` and `VersionTests` hold the manifest to them.
+- Limits are constants in `ToolCatalog`; schemas interpolate them, and `BoundsTests` and `VersionTests` hold the manifest to them.
 
 ## Apple facts that shaped the code
 
