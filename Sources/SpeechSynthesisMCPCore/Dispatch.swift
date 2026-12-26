@@ -28,11 +28,13 @@ public struct SpeechSynthesisTools: ToolHandler {
         let declared = declaredObjects(in: parameters.arguments)
         let trail = FinderAlias.Trail()
         let outcome = await FinderAlias.$trail.withValue(trail) {
-            await Deadline.run(within: timeout) {
-                do {
-                    return Result<Reply, any Error>.success(try await run(parameters))
-                } catch {
-                    return .failure(error)
+            await ToolStandard.$noticesAddedLater.withValue({ trail.notices }) {
+                await Deadline.run(within: timeout) {
+                    do {
+                        return Result<Reply, any Error>.success(try await run(parameters))
+                    } catch {
+                        return .failure(error)
+                    }
                 }
             }
         }
