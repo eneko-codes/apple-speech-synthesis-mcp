@@ -18,6 +18,7 @@ public enum ToolError: Error, Equatable {
     case unknownTool(String)
     case unknownArguments([String], allowed: [String], in: String? = nil)
     case timedOut(seconds: Int, kind: TimeoutKind)
+    case aliasNotFollowed(FinderAlias.Problem)
 
     public enum TimeoutKind: Sendable, Equatable {
         case reads
@@ -29,6 +30,9 @@ public enum ToolError: Error, Equatable {
 
     public var message: String {
         switch self {
+        case .aliasNotFollowed(let problem):
+            return problem.localizedDescription
+
         case .outputExists(let path):
             return """
                 Something already exists at '\(ToolStandard.echo(path))'. This server never \

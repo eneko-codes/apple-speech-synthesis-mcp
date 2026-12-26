@@ -24,6 +24,7 @@ The server runs inside the macOS App Sandbox, and the sandbox, not the server's 
 - It reads no file and has no read entitlement.
 - It creates new files only in `~/Downloads`, through the standard entitlement `com.apple.security.files.downloads.read-write`, and its log.
 - It never overwrites or deletes a file it did not make in the same call, has no network entitlement and sends no Apple event.
+- A folder of `output_path` that is a Finder alias is followed to the original, and the result says so. An alias whose original is gone or cannot be read fails the call, and an alias at the name of the output is never followed.
 
 The permission macOS asks for is the Files & Folders one, the first time a write reaches `~/Downloads`. If the answer was no, turn the folder on under System Settings → Privacy & Security → Files & Folders → `apple-speech-synthesis-mcp` (add the server with + first if it is not listed); it takes effect at once. Before macOS 27.3 that list cannot be edited, and the only way is Full Disk Access, which is the whole disk. An error says which of two things refused: macOS (the sandbox or the privacy permission) or the folder's own permissions, where System Settings is not the fix. `speech_synthesis_status` opens nothing, so it never shows a permission dialog.
 
