@@ -21,7 +21,7 @@ Each tool is its own permission switch in Claude's settings. `speak`, `pause`, `
 
 The server runs inside the macOS App Sandbox, and the sandbox, not the server's own code, decides which files it can reach. It has no setting for folders.
 
-- It reads no file and has no read entitlement.
+- It reads no file of yours, apart from a Finder alias in `output_path`, and has no read entitlement.
 - It creates new files only in `~/Downloads`, through the standard entitlement `com.apple.security.files.downloads.read-write`, and its log.
 - It never overwrites or deletes a file it did not make in the same call, has no network entitlement and sends no Apple event.
 - A folder of `output_path` that is a Finder alias is followed to the original, and the result says so. An alias whose original is gone or cannot be read fails the call, and an alias at the name of the output is never followed.

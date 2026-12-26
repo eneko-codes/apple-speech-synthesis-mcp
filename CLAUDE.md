@@ -27,4 +27,4 @@ Tests run against `FakeSpeechStore`; `WriteJobTests`, `SpeechEngineTests` and th
 
 ## Diagnostics
 
-Logs go to stderr through `Diagnostics`. stdout is the JSON-RPC stream: never `print`. Log a fixed event, the tool name, the error's kind and a duration; never an argument, a text, a path or a result.
+Logs go to stderr through `Diagnostics`. stdout is the JSON-RPC stream: never `print`.
