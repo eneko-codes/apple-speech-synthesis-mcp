@@ -36,8 +36,13 @@ struct DispatchTests {
         #expect(result.text.contains("isPaused: true"))
         #expect(result.text.contains("personalVoiceAuthorizationStatus: notDetermined"))
         #expect(result.text.contains("voices: 5"))
-        #expect(result.text.hasPrefix("Speech synthesis scope: this server can write new audio files only in ~/Downloads and read no file"))
-        #expect(result.text.contains("Files & Folders → apple-speech-synthesis-mcp"))
+        #expect(result.text.contains("No folder is chosen yet"))
+        #expect(result.text.contains("speech_synthesis_choose_folder"))
+        let report = Format.StatusReport(
+            state: store.speaking, authorization: .notDetermined, voiceCount: 5, languageCode: "en-US",
+            rates: store.rateBounds(), binaryPath: "/b")
+        let chosen = Format().status(report, folders: ChosenFolders(paths: ["/Users/user/Work"], canWrite: true))
+        #expect(chosen.contains("the folders the person chose: /Users/user/Work."))
     }
 
     @Test("Voices are ordered by language, name and identifier, and filtered")
@@ -453,13 +458,17 @@ struct DispatchTests {
         #expect(limit.isError && limit.text.contains("a whole number was expected"))
     }
 
-    @Test("A refusal by the sandbox names ~/Downloads and the setting, and one by the folder's mode does not")
+    @Test("A refusal by the sandbox names the tool that lets the person choose the folder, and one by the folder's mode does not")
     func refusals() {
-        let outside = ToolError.macOSRefused(path: "/etc/a.wav").message
-        #expect(outside.contains("it is outside ~/Downloads"))
-        #expect(outside.contains("write new audio files only in ~/Downloads and read no file"))
-        let inside = ToolError.macOSRefused(path: UserHome.path + "/Downloads/a.wav").message
-        #expect(inside.contains("Files & Folders → apple-speech-synthesis-mcp and turn on Downloads"))
+        #expect(ToolError.macOSRefused(path: "/etc/a.wav").message.contains("speech_synthesis_choose_folder"))
+        let folders = ChosenFolders(paths: ["/Users/user/Work"], canWrite: true)
+        let outside = ToolError.macOSRefusal(path: "/etc/a.wav", folders: folders)
+        #expect(outside.contains("outside the folders the person chose"))
+        #expect(outside.contains("/Users/user/Work"))
+        #expect(outside.contains("speech_synthesis_choose_folder"))
+        let inside = ToolError.macOSRefusal(path: "/Users/user/Work/a.wav", folders: folders)
+        #expect(inside.contains("Files & Folders"))
+        #expect(!inside.contains("speech_synthesis_choose_folder"))
         #expect(ToolError.filePermissionRefused(path: "/p").message.contains("not a sandbox or privacy refusal"))
     }
 }

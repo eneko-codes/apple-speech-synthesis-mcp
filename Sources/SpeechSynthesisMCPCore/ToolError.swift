@@ -142,16 +142,7 @@ public enum ToolError: Error, Equatable {
 
     static let listedCandidates = 5
 
-    static func macOSRefusal(path: String, home: String = UserHome.path) -> String {
-        let reach = "The App Sandbox, which macOS enforces, decides what this server can reach: it can \(Folders.scope)."
-        guard Folders.isInDownloads(path, home: home) else {
-            return "macOS refused access to '\(ToolStandard.echo(path))': it is outside ~/Downloads. \(reach) Give an output_path inside ~/Downloads."
-        }
-        return """
-            macOS refused access to '\(ToolStandard.echo(path))' although it is inside ~/Downloads, which the sandbox allows. \
-            That is macOS's privacy permission, not the folder's own permissions: open System Settings → Privacy & Security → \
-            Files & Folders → apple-speech-synthesis-mcp and turn on Downloads (add the server with + first if it is not listed). \
-            It takes effect at once.
-            """
+    static func macOSRefusal(path: String, folders: ChosenFolders = .shared) -> String {
+        folders.refusal(path: path, prefix: ToolCatalog.prefix)
     }
 }
