@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-This server exposes `AVSpeechSynthesizer`, `AVSpeechUtterance` and `AVSpeechSynthesisVoice` with Apple's names. Its own code validates arguments, bounds size and time, names every object and verifies that a file was written. No third-party dependency.
+This server exposes `AVSpeechSynthesizer`, `AVSpeechUtterance` and `AVSpeechSynthesisVoice` with Apple's names. Its own code validates arguments, bounds size and time, names every object, follows Finder aliases in the folders of an output path and verifies that a file was written. No third-party dependency.
 
 ## Data and safety rules
 
@@ -27,4 +27,4 @@ Tests run against `FakeSpeechStore`; `WriteJobTests`, `SpeechEngineTests` and th
 
 ## Diagnostics
 
-Logs go to stderr through `Diagnostics`. stdout is the JSON-RPC stream: never `print`. Log a fixed event, the tool name, the error's kind and a duration; never an argument, a text, a path or a result.
+Logs go to stderr through `Diagnostics`. stdout is the JSON-RPC stream: never `print`.

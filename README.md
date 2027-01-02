@@ -22,9 +22,10 @@ Each tool is its own permission switch in Claude's settings. `speak`, `pause`, `
 
 The server runs inside the macOS App Sandbox and no folder is written into its code or its entitlements. It reaches only the folders you choose, in the macOS folder panel that `speech_synthesis_choose_folder` opens, and its log.
 
-- It creates new audio files in a chosen folder and reads none of your files: the entitlement would let it read what the folder holds, and no tool does. Choose the narrowest folder that serves.
+- It creates new audio files in a chosen folder and reads none of your files apart from a Finder alias in `output_path`: the entitlement would let it read what the folder holds, and no tool does. Choose the narrowest folder that serves.
 - The choice is kept in the server's own sandbox container as a security-scoped bookmark and holds after a restart. To withdraw every choice, delete `chosen-folders.plist` from `~/Library/Containers/codes.eneko.apple-speech-synthesis-mcp/Data/Library/Application Support` and restart Claude.
 - It never overwrites or deletes a file it did not make in the same call, has no network entitlement and sends no Apple event.
+- A folder of `output_path` that is a Finder alias is followed to the original, and the result says so. An alias whose original is gone or cannot be read fails the call, and an alias at the name of the output is never followed.
 
 A write outside the chosen folders changes nothing and says to call `speech_synthesis_choose_folder`, which opens the panel at that path's folder. An ordinary permission error (the folder's own mode) says so instead.
 

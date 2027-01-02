@@ -3,7 +3,7 @@ import Foundation
 public enum SpeechSynthesisMCPServer {
 
     public static let name = "apple-speech-synthesis-mcp"
-    public static let version = "3.0.0"
+    public static let version = "3.1.0"
 
     public static func run(
         store: any SpeechStore = SystemSpeechStore()
