@@ -1,12 +1,13 @@
 # apple-speech-synthesis-mcp
 
-A local MCP server, written in Swift, that exposes Apple's speech synthesis (`AVSpeechSynthesizer`, `AVSpeechUtterance`, `AVSpeechSynthesisVoice` in AVFoundation) with Apple's own names. It runs on this Mac, inside the App Sandbox, with no network and no third-party dependency. Each of its 8 tools is a permission switch in Claude.
+A local MCP server, written in Swift, that exposes Apple's speech synthesis (`AVSpeechSynthesizer`, `AVSpeechUtterance`, `AVSpeechSynthesisVoice` in AVFoundation) with Apple's own names. It runs on this Mac, inside the App Sandbox, with no network and no third-party dependency. Each of its 9 tools is a permission switch in Claude.
 
 ## Tools
 
 | Tool | Effect | Apple symbols |
 |---|---|---|
 | `speech_synthesis_status` | read | `isSpeaking`, `isPaused`, `personalVoiceAuthorizationStatus`, `speechVoices()`, `currentLanguageCode()`, the speech-rate constants |
+| `speech_synthesis_choose_folder` | update, opens a panel | `NSOpenPanel`: you choose the folders the server may use |
 | `speech_synthesis_list_voices` | read | `speechVoices()`: identifier, name, language, quality, gender, `voiceTraits`, `audioFileSettings` |
 | `speech_synthesis_speak` | create, audible | `AVSpeechUtterance` (string, attributed string with `AVSpeechSynthesisIPANotationAttribute`, or `ssmlRepresentation`), `voice(identifier:)`, `voice(language:)`, `rate`, `pitchMultiplier`, `volume`, `preUtteranceDelay`, `postUtteranceDelay`, `prefersAssistiveTechnologySettings`, `speak(_:)` |
 | `speech_synthesis_pause` | update | `pauseSpeaking(at:)` with `AVSpeechBoundary` |
@@ -19,18 +20,18 @@ Each tool is its own permission switch in Claude's settings. `speak`, `pause`, `
 
 ## What it can reach
 
-The server runs inside the macOS App Sandbox, and the sandbox, not the server's own code, decides which files it can reach. It has no setting for folders.
+The server runs inside the macOS App Sandbox and no folder is written into its code or its entitlements. It reaches only the folders you choose, in the macOS folder panel that `speech_synthesis_choose_folder` opens, and its log.
 
-- It reads no file of yours, apart from a Finder alias in `output_path`, and has no read entitlement.
-- It creates new files only in `~/Downloads`, through the standard entitlement `com.apple.security.files.downloads.read-write`, and its log.
+- It creates new audio files in a chosen folder and reads none of your files apart from a Finder alias in `output_path`: the entitlement would let it read what the folder holds, and no tool does. Choose the narrowest folder that serves.
+- The choice is kept in the server's own sandbox container as a security-scoped bookmark and holds after a restart. To withdraw every choice, delete `chosen-folders.plist` from `~/Library/Containers/codes.eneko.apple-speech-synthesis-mcp/Data/Library/Application Support` and restart Claude.
 - It never overwrites or deletes a file it did not make in the same call, has no network entitlement and sends no Apple event.
 - A folder of `output_path` that is a Finder alias is followed to the original, and the result says so. An alias whose original is gone or cannot be read fails the call, and an alias at the name of the output is never followed.
 
-The permission macOS asks for is the Files & Folders one, the first time a write reaches `~/Downloads`. If the answer was no, turn the folder on under System Settings → Privacy & Security → Files & Folders → `apple-speech-synthesis-mcp` (add the server with + first if it is not listed); it takes effect at once. Before macOS 27.3 that list cannot be edited, and the only way is Full Disk Access, which is the whole disk. An error says which of two things refused: macOS (the sandbox or the privacy permission) or the folder's own permissions, where System Settings is not the fix. `speech_synthesis_status` opens nothing, so it never shows a permission dialog.
+A write outside the chosen folders changes nothing and says to call `speech_synthesis_choose_folder`, which opens the panel at that path's folder. An ordinary permission error (the folder's own mode) says so instead.
 
 ## Writing files
 
-`speech_synthesis_write` synthesizes with a synthesizer of its own and writes the voice's linear PCM to a new file. The extension chooses the container: `.wav`, `.caf`, `.aiff`, `.aif`, `.aifc`, `.au` or `.w64`. `output_path` must be inside `~/Downloads` and nothing may exist at it: the file is created exclusively before synthesis starts, so a taken name or a refusal comes back at once, and nothing is overwritten. The result is read back after the file is closed, and a call that fails removes the partial file it made.
+`speech_synthesis_write` synthesizes with a synthesizer of its own and writes the voice's linear PCM to a new file. The extension chooses the container: `.wav`, `.caf`, `.aiff`, `.aif`, `.aifc`, `.au` or `.w64`. `output_path` must be inside a chosen folder and nothing may exist at it: the file is created exclusively before synthesis starts, so a taken name or a refusal comes back at once, and nothing is overwritten. The result is read back after the file is closed, and a call that fails removes the partial file it made.
 
 SSML that switches between voices of different audio formats cannot go into one file and is refused. Another format (MP3, AAC, FLAC) is a conversion for another server: pass the path on.
 
@@ -65,8 +66,8 @@ Opening the file with Claude installs it. The script builds for Apple silicon, s
 
 ## Known limits
 
-- **Run against the packed server, which was signed with a Developer ID and sandboxed:** `initialize`, `tools/list`, a call with an argument the tool does not list, a wrong type, a wrong extension and a write outside `~/Downloads`, which macOS refused with the sandbox's own error before anything was synthesized.
-- **Not run:** a write into `~/Downloads` on the packed server (it would show the macOS permission dialog and leave a file), so `com.apple.security.files.downloads.read-write` was not seen working; `speech_synthesis_speak`, and `pause`, `continue` and `stop` while something is speaking, which make sound; `speech_synthesis_request_personal_voice_authorization`, which shows a dialog; any personal voice. They are written against the documented interface.
+- **Run against the packed server, which was signed with a Developer ID and sandboxed:** `initialize`, `tools/list`, a call with an argument the tool does not list, a wrong type, and a wrong extension.
+- **Not run:** the folder panel and a write into a chosen folder on the packed server; `speech_synthesis_speak`, and `pause`, `continue` and `stop` while something is speaking, which make sound; `speech_synthesis_request_personal_voice_authorization`, which shows a dialog; any personal voice. They are written against the documented interface.
 - Apple documents no limit on the length of a text. This server refuses more than 20000 characters per call so that a call finishes within its time limit. `outputChannels`, `usesApplicationAudioSession` and `mixToTelephonyUplink` do not exist on macOS and are not exposed. The delegate's `willSpeakRange` and `willSpeakMarker` events are not exposed: no tool could return them without keeping state of its own.
 
 ## Development
