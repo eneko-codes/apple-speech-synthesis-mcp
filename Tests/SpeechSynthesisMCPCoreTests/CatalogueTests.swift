@@ -11,7 +11,7 @@ struct CatalogueTests {
         let names = ToolCatalog.all().map(\.name)
         #expect(names.allSatisfy { $0.hasPrefix("speech_synthesis_") })
         #expect(Set(names).count == names.count)
-        #expect(names.count == 8)
+        #expect(names.count == 9)
     }
 
     @Test("Every schema refuses unlisted properties")

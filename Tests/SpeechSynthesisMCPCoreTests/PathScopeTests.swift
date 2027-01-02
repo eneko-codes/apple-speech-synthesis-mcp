@@ -10,11 +10,11 @@ struct PathScopeTests {
 
     @Test("A path resolves with ~ and .. gone and no trailing slash")
     func resolves() throws {
-        #expect(try scope().resolveForWrite("/Users/invented/Downloads/a/../a.wav").path == "/Users/invented/Downloads/a.wav")
-        #expect(try scope().resolveForWrite("/Users/invented/Downloads/").path == "/Users/invented/Downloads")
+        #expect(try scope().resolveForWrite("/Users/invented/Work/a/../a.wav").path == "/Users/invented/Work/a.wav")
+        #expect(try scope().resolveForWrite("/Users/invented/Work/").path == "/Users/invented/Work")
     }
 
-    @Test("A path outside ~/Downloads is not judged here: the sandbox refuses it when the file is created")
+    @Test("A path outside the chosen folders is not judged here: the sandbox refuses it when the file is created")
     func nothingLimitsAPath() throws {
         #expect(try scope().resolveForWrite("/etc/a.wav").path == "/etc/a.wav")
     }

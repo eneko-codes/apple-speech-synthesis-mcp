@@ -16,9 +16,8 @@ public struct Format: Sendable {
     static let personalVoiceSetting =
         "System Settings → Accessibility → Personal Voice, under Allow Apps to Request to Use Personal Voice"
 
-    public func status(_ report: StatusReport) -> String {
-        var text = "Speech synthesis scope: this server can \(Folders.scope), fixed by the App Sandbox, and nothing else.\n\n"
-        text += Self.block([
+    public func status(_ report: StatusReport, folders: ChosenFolders = .shared) -> String {
+        var text = Self.block([
             ("binary", report.binaryPath),
             ("process", "pid \(ProcessInfo.processInfo.processIdentifier)"),
             ("isSpeaking", "\(report.state.isSpeaking)"),
@@ -32,16 +31,8 @@ public struct Format: Sendable {
             ),
             ("file extensions", ToolCatalog.audioFileExtensions.map { ".\($0)" }.joined(separator: ", ")),
             ("longest text", "\(ToolCatalog.longestText) characters"),
-            ("write folder", "\(Folders.downloads()) — macOS asks for permission on first use"),
         ])
-        text += """
-
-
-            Nothing was opened to produce this text, so it shows no permission dialog and cannot say whether \
-            macOS lets this server into ~/Downloads. A write that macOS refuses reports it; then open System \
-            Settings → Privacy & Security → Files & Folders → apple-speech-synthesis-mcp and turn Downloads on \
-            (add the server with + first if it is not listed). It takes effect at once.
-            """
+        text += "\n\n" + folders.summary + " \(ToolCatalog.prefix)\(ChosenFolders.toolSuffix) lets the person choose one."
         if report.authorization != .authorized {
             text += "\n\n" + Self.authorizationAdvice(report.authorization)
         }

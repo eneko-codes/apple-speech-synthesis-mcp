@@ -3,6 +3,8 @@ import Foundation
 
 public enum ToolCatalog {
 
+    static let prefix = "speech_synthesis"
+
     public static let statusName = "speech_synthesis_status"
     public static let listVoicesName = "speech_synthesis_list_voices"
     public static let speakName = "speech_synthesis_speak"
@@ -48,7 +50,10 @@ public enum ToolCatalog {
     }
 
     public static func all() -> [Tool] {
-        [status, listVoices, speak, pause, continueSpeaking, stop, write, requestAuthorization]
+        [
+            ChosenFolders.tool(prefix: prefix),
+            status, listVoices, speak, pause, continueSpeaking, stop, write, requestAuthorization,
+        ]
     }
 
     private static func object(properties: [String: Value], required: [String] = []) -> Value {
@@ -184,7 +189,7 @@ public enum ToolCatalog {
     static let status = Tool(
         name: statusName,
         title: "Speech synthesis state and permissions",
-        description: "Reports the speech synthesizer state, Personal Voice authorization, voice count and speech-rate limits.",
+        description: "Reports the speech synthesizer state, Personal Voice authorization, voice count, speech-rate limits and chosen folders.",
         inputSchema: object(properties: [:]),
         annotations: .init(
             readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false),
@@ -263,7 +268,7 @@ public enum ToolCatalog {
     static let write = Tool(
         name: writeName,
         title: "Write synthesized speech to a file",
-        description: "Synthesizes text or SSML silently into a new audio file in Downloads.",
+        description: "Synthesizes text or SSML silently into a new audio file in a chosen folder.",
         inputSchema: object(
             properties: utteranceProperties.merging([
                 "output_path": string(outputPathHelp),
