@@ -30,7 +30,7 @@ public struct Format: Sendable {
                 "minimum \(report.rates.minimum), maximum \(report.rates.maximum), default \(report.rates.standard)"
             ),
             ("file extensions", ToolCatalog.audioFileExtensions.map { ".\($0)" }.joined(separator: ", ")),
-            ("longest text", "\(ToolCatalog.longestText) characters"),
+            ("longest text", "\(ToolCatalog.longestText) UTF-16 code units"),
         ])
         text += "\n\n" + folders.summary + " \(ToolCatalog.prefix)\(ChosenFolders.toolSuffix) lets the person choose one."
         if report.authorization != .authorized {

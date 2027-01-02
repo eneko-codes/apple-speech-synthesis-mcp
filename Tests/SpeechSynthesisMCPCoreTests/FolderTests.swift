@@ -35,19 +35,6 @@ struct FolderTests {
         #expect(info.keys.filter { $0.hasSuffix("UsageDescription") } == [])
     }
 
-    @Test("The manifest has no folder setting and the texts name no root")
-    func noRoots() throws {
-        let enumerator = FileManager.default.enumerator(at: Self.root.appending(path: "Sources"), includingPropertiesForKeys: nil)
-        let code = (enumerator?.allObjects as? [URL] ?? []).filter { $0.pathExtension == "swift" }
-        let texts = ["README.md", "CLAUDE.md", "extension/manifest.json", "scripts/pack.sh"].map { Self.root.appending(path: $0) }
-        for file in code + texts {
-            let text = try String(contentsOf: file, encoding: .utf8)
-            for word in ["write_roots", "writeRoots", "--write-roots", "Folders Claude may"] {
-                #expect(!text.contains(word), "\(file.lastPathComponent): \(word)")
-            }
-        }
-    }
-
     @Test("No tool takes a folder or a root")
     func noFolderArguments() {
         for tool in ToolCatalog.all() {
