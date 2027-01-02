@@ -39,11 +39,11 @@ SSML that switches between voices of different audio formats cannot go into one 
 
 ## Log
 
-Every call is logged to `~/Library/Logs/codes.eneko.mcp/apple-speech-synthesis-mcp-<date>.jsonl`, one JSON object a line, readable by your account only and kept for 90 days. A line holds the time, the server and its version, the tool, its effect, the kind of object, the name and identifier of each voice and file named in the call, or the length of an utterance in UTF-16 code units (names cut to 60 characters), how many there were, the outcome, the kind of error and the duration. It never holds the text spoken or its SSML. A voice is named by its name and language beside its identifier.
+Every call is logged to `~/Library/Logs/codes.eneko.mcp/apple-speech-synthesis-mcp-<date>.jsonl`, one JSON object a line, readable by your account only and kept for 90 days. A line holds the time, the server and its version, the tool, its effect, the kind of object, the name and identifier of each voice, file or chosen folder of the call, or the length of an utterance in UTF-16 code units (names cut to 60 characters), how many there were, the outcome, the kind of error and the duration. It never holds the text spoken or its SSML. A voice is named by its name and language beside its identifier.
 
-## Why writing once did not finish
+## What writing needs
 
-A trial of `write(_:toBufferCallback:)` in a sandboxed process had not finished after 45 seconds. Measured on this Mac with a signed, sandboxed probe, the cause is the delivery of the callbacks, not the sandbox, the voice or the final buffer:
+Whether `write(_:toBufferCallback:)` finishes depends on the delivery of its callbacks, not on the sandbox, the voice or the final buffer, as measured on this Mac with a signed, sandboxed probe:
 
 - With the main thread blocked (a synchronous wait on the call), no buffer and no `didFinish` ever arrived. The same happened when the call was made from a background thread and the main thread then blocked.
 - Releasing the synthesizer before the speech ended also delivered nothing.
@@ -68,7 +68,7 @@ Opening the file with Claude installs it. The script builds for Apple silicon, s
 
 - **Run against the packed server, which was signed with a Developer ID and sandboxed:** `initialize`, `tools/list`, a call with an argument the tool does not list, a wrong type, and a wrong extension.
 - **Not run:** the folder panel and a write into a chosen folder on the packed server; `speech_synthesis_speak`, and `pause`, `continue` and `stop` while something is speaking, which make sound; `speech_synthesis_request_personal_voice_authorization`, which shows a dialog; any personal voice. They are written against the documented interface.
-- Apple documents no limit on the length of a text. This server refuses more than 20000 characters per call so that a call finishes within its time limit. `outputChannels`, `usesApplicationAudioSession` and `mixToTelephonyUplink` do not exist on macOS and are not exposed. The delegate's `willSpeakRange` and `willSpeakMarker` events are not exposed: no tool could return them without keeping state of its own.
+- Apple documents no limit on the length of a text. This server refuses more than 20000 UTF-16 code units per call so that a call finishes within its time limit. `outputChannels`, `usesApplicationAudioSession` and `mixToTelephonyUplink` do not exist on macOS and are not exposed. The delegate's `willSpeakRange` and `willSpeakMarker` events are not exposed: no tool could return them without keeping state of its own.
 
 ## Development
 
@@ -77,6 +77,6 @@ swift build --build-tests
 swift test
 ```
 
-Tests run against an in-memory store and never speak. The write job, the path checks and the utterance construction also run against AVFoundation itself, on invented audio buffers and a throwaway folder in the temporary directory that each test deletes. Minimum macOS 27.0, Apple silicon only, Xcode 27.2 or later to build.
+Tests run against an in-memory store and never speak. The write job, the path checks and the utterance construction also run against AVFoundation itself, on invented audio buffers and a throwaway folder in the temporary directory that each test deletes. Minimum macOS 27.3, Apple silicon only, Xcode 27.3 or later to build.
 
 Not affiliated with or endorsed by Apple Inc.

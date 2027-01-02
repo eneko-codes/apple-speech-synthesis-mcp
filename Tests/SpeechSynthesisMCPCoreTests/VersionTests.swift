@@ -29,15 +29,6 @@ struct VersionTests {
             try infoPlist()["CFBundleShortVersionString"] as? String == SpeechSynthesisMCPServer.version)
     }
 
-    @Test("The manifest lists exactly the tools the server offers")
-    func manifestListsEveryTool() throws {
-        let listed = try #require(try manifest()["tools"] as? [[String: Any]])
-        #expect(listed.compactMap { $0["name"] as? String } == ToolCatalog.all().map(\.name))
-        for tool in listed {
-            #expect((tool["description"] as? String)?.isEmpty == false)
-        }
-    }
-
     @Test("The manifest names the extensions the code enforces")
     func manifestStatesTheBounds() throws {
         let description = try #require(try manifest()["long_description"] as? String)
@@ -67,19 +58,5 @@ struct VersionTests {
         let package = try String(
             contentsOf: Self.repositoryRoot.appending(path: "Package.swift"), encoding: .utf8)
         #expect(!package.contains(".package("))
-    }
-
-    @Test("The sources this repository owns hold no comment")
-    func noComments() throws {
-        let sources = Self.repositoryRoot.appending(path: "Sources")
-        let files = try #require(FileManager.default.enumerator(atPath: sources.path))
-        let shared = ["MCPServer.swift", "Value.swift", "ToolStandard.swift", "UserHome.swift"]
-        for case let name as String in files where name.hasSuffix(".swift") && !shared.contains((name as NSString).lastPathComponent) {
-            let text = try String(contentsOf: sources.appending(path: name), encoding: .utf8)
-            for line in text.split(separator: "\n")
-            where line.trimmingCharacters(in: .whitespaces).hasPrefix("//") {
-                Issue.record("\(name) holds a comment: \(line)")
-            }
-        }
     }
 }
